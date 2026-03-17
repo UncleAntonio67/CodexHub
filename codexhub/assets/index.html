@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>codexhub</title>
+  <style>
+    :root {
+      --bg0: #070a13;
+      --bg1: #0a1530;
+      --panel: rgba(255,255,255,0.07);
+      --stroke: rgba(255,255,255,0.14);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.72);
+      --good: #49dd98;
+      --warn: #ffd36f;
+      --bad: #ff6b6b;
+      --accent: #8ee3ff;
+      --shadow: 0 22px 70px rgba(0,0,0,0.55);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(1000px 760px at 18% 12%, rgba(142,227,255,0.20), transparent 60%),
+        radial-gradient(900px 700px at 86% 16%, rgba(197,255,134,0.14), transparent 58%),
+        radial-gradient(900px 700px at 50% 110%, rgba(255,211,111,0.10), transparent 58%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.20;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(680px 420px at 50% 0%, rgba(0,0,0,1), rgba(0,0,0,0));
+    }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 18px 10px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 22px; letter-spacing: 0.4px; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 18px 30px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+    .card h2 {
+      margin: 0;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--stroke);
+      background: linear-gradient(90deg, rgba(255,255,255,0.07), transparent);
+    }
+    .body { padding: 12px 14px; }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,0.24);
+      color: var(--text);
+      outline: none;
+      font-size: 13px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .field { flex: 1 1 180px; }
+    .field.narrow { flex: 0 0 120px; }
+
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+
+    button {
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.09);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+    }
+    button:hover { transform: translateY(-1px); background: rgba(255,255,255,0.13); }
+    button.primary { border-color: rgba(142,227,255,0.55); }
+    button.danger { border-color: rgba(255,107,107,0.55); }
+    button.sm { padding: 6px 8px; border-radius: 10px; font-size: 12px; }
+
+    .tableWrap { overflow: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,0.10); }
+    table { width: 100%; border-collapse: collapse; min-width: 1100px; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid rgba(255,255,255,0.09); vertical-align: top; }
+    th { text-align: left; font-size: 12px; color: var(--muted); }
+    td { font-size: 13px; }
+    tr:hover td { background: rgba(255,255,255,0.04); }
+
+    a { color: rgba(142,227,255,0.92); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.35; margin-top: 10px; }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: rgba(0,0,0,0.55);
+      border: 1px solid var(--stroke);
+      border-radius: 14px;
+      padding: 10px 12px;
+      max-width: min(520px, calc(100vw - 32px));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      transform: translateY(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      font-size: 13px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    dialog {
+      border: 1px solid var(--stroke);
+      border-radius: 18px;
+      background: rgba(9, 12, 20, 0.92);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      width: min(920px, calc(100vw - 30px));
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.58); }
+    .dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--stroke); }
+    .dlg-title { letter-spacing: 0.2px; }
+    .dlg-body { padding: 14px; display: grid; grid-template-columns: 1fr; gap: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>codexhub</h1>
+      <div class="sub">数据库: <span class="mono">__DB__</span></div>
+    </div>
+    <div class="sub">筛选只保留 类型 / 名称 / 时间。列表以工程为主，常用指令可直接复制。</div>
+  </header>
+
+  <div class="wrap">
+    <section class="card">
+      <h2>筛选</h2>
+      <div class="body">
+        <div class="toolbar">
+          <div class="field">
+            <label>类型</label>
+            <select id="fp_type"></select>
+          </div>
+          <div class="field">
+            <label>名称</label>
+            <input id="fp_q" placeholder="工程名称关键字" />
+          </div>
+          <div class="field">
+            <label>时间(最近会话) 从</label>
+            <input id="fp_from" type="date" />
+          </div>
+          <div class="field">
+            <label>时间(最近会话) 到</label>
+            <input id="fp_to" type="date" />
+          </div>
+          <div class="field narrow"><label>&nbsp;</label><button id="btnReload">刷新</button></div>
+          <div class="field narrow"><label>&nbsp;</label><button id="btnClear">清空</button></div>
+        </div>
+        <div class="sub" id="counts" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>工程列表</h2>
+      <div class="body">
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:110px">类型</th>
+                <th style="width:160px">名称</th>
+                <th style="width:260px">程序路径</th>
+                <th style="width:260px">GitHub</th>
+                <th style="width:170px">最近会话</th>
+                <th style="width:90px">进行中</th>
+                <th style="width:320px">常用指令</th>
+                <th style="width:170px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="projTbody"></tbody>
+          </table>
+        </div>
+        <div class="hint">点击“编辑”维护常用指令；点击“会话”查看该工程的会话列表。</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>新增工程</h2>
+      <div class="body">
+        <div class="row">
+          <div class="field"><label>名称</label><input id="p_name" placeholder="MyGymApp" /></div>
+          <div class="field"><label>类型</label><input id="p_type" placeholder="例如: 前端/后端/脚本/数据" /></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div class="field"><label>程序路径</label><input id="p_path" placeholder="D:\\Project\\..." /></div>
+          <div class="field"><label>GitHub</label><input id="p_git" placeholder="https://github.com/user/repo" /></div>
+        </div>
+        <div style="margin-top:10px">
+          <label>常用指令</label>
+          <textarea id="p_cmds" placeholder="例如:\nrg -n &quot;TODO&quot; -S .\npython -m unittest discover ..."></textarea>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="primary" id="btnAddProj">添加工程</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <dialog id="dlgProject">
+    <div class="dlg-head">
+      <div class="dlg-title" id="dlgProjectTitle">编辑工程</div>
+      <div class="row" style="gap:8px">
+        <button id="btnProjectClose">关闭</button>
+      </div>
+    </div>
+    <div class="dlg-body">
+      <div class="row">
+        <div class="field"><label>名称</label><input id="d_name" disabled /></div>
+        <div class="field"><label>类型</label><input id="d_type" /></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>程序路径</label><input id="d_path" /></div>
+        <div class="field"><label>GitHub</label><input id="d_git" /></div>
+      </div>
+      <div>
+        <label>常用指令</label>
+        <textarea id="d_cmds"></textarea>
+      </div>
+      <div class="row">
+        <button class="primary" id="btnProjectSave">保存</button>
+        <button id="btnCopyCmds">复制指令</button>
+        <button id="btnOpenGit">打开GitHub</button>
+      </div>
+      <div class="hint">保存会更新: 类型、程序路径、GitHub、常用指令。</div>
+    </div>
+  </dialog>
+
+  <dialog id="dlgSessions">
+    <div class="dlg-head">
+      <div class="dlg-title" id="dlgSessionsTitle">会话列表</div>
+      <div class="row" style="gap:8px">
+        <button id="btnSessionsClose">关闭</button>
+      </div>
+    </div>
+    <div class="dlg-body">
+      <div class="toolbar">
+        <div class="field">
+          <label>类型</label>
+          <select id="fs_status">
+            <option value="">全部</option>
+            <option value="running">进行中</option>
+            <option value="ended">已结束</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>名称</label>
+          <input id="fs_q" placeholder="会话ID/标题关键字" />
+        </div>
+        <div class="field">
+          <label>时间(开始) 从</label>
+          <input id="fs_from" type="date" />
+        </div>
+        <div class="field">
+          <label>时间(开始) 到</label>
+          <input id="fs_to" type="date" />
+        </div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:240px">会话ID</th>
+              <th style="width:180px">开始</th>
+              <th style="width:180px">结束</th>
+              <th style="width:260px">标题</th>
+              <th style="width:360px">常用指令</th>
+              <th style="width:140px">操作</th>
+            </tr>
+          </thead>
+          <tbody id="sessionsTbody"></tbody>
+        </table>
+      </div>
+      <div class="sub" id="sessionsCounts" style="margin-top:10px"></div>
+    </div>
+  </dialog>
+
+  <script>
+    const toast = document.getElementById('toast');
+    function showToast(msg, ms=2200) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      window.clearTimeout(showToast._t);
+      showToast._t = window.setTimeout(() => toast.classList.remove('show'), ms);
+    }
+
+    async function api(path, opts={}) {
+      const res = await fetch(path, Object.assign({
+        headers: Object.assign({'Content-Type': 'application/json'}, opts.headers || {}),
+      }, opts));
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = { ok:false, error: text || ('HTTP '+res.status) }; }
+      if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP '+res.status));
+      return data;
+    }
+
+    function esc(s) {
+      return (s||'')
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('\"','&quot;')
+        .replaceAll(\"'\",'&#39;');
+    }
+
+    function snip(s, n=60) {
+      s = (s||'').replaceAll('\\r',' ').replaceAll('\\n',' ').trim();
+      return (s.length <= n) ? s : (s.slice(0, n-1) + '…');
+    }
+
+    function toMs(iso) {
+      if (!iso) return null;
+      const t = Date.parse(iso);
+      return Number.isFinite(t) ? t : null;
+    }
+
+    function dateToRangeMs(dateStr, endOfDay) {
+      if (!dateStr) return null;
+      const d = new Date(dateStr + 'T00:00:00');
+      if (endOfDay) d.setHours(23,59,59,999);
+      return d.getTime();
+    }
+
+    let state = {
+      projects: [],
+      sessionsByProject: {},
+      currentProject: null,
+      currentProjectName: null,
+    };
+
+    function renderTypeOptions() {
+      const sel = document.getElementById('fp_type');
+      const types = new Set();
+      state.projects.forEach(p => { if ((p.type||'').trim()) types.add((p.type||'').trim()); });
+      const opts = ['<option value=\"\">全部</option>']
+        .concat(Array.from(types).sort().map(t => `<option value=\"${esc(t)}\">${esc(t)}</option>`));
+      sel.innerHTML = opts.join('');
+    }
+
+    function renderProjectsTable() {
+      const q = (document.getElementById('fp_q').value || '').trim().toLowerCase();
+      const typ = (document.getElementById('fp_type').value || '').trim();
+      const fromMs = dateToRangeMs(document.getElementById('fp_from').value, false);
+      const toMs2 = dateToRangeMs(document.getElementById('fp_to').value, true);
+
+      const rows = state.projects.filter(p => {
+        if (typ && (p.type || '') !== typ) return false;
+        if (q && !(p.name||'').toLowerCase().includes(q)) return false;
+        const t = toMs(p.last_started_at);
+        if ((fromMs !== null || toMs2 !== null) && !p.last_started_at) return false;
+        if (fromMs !== null && t !== null && t < fromMs) return false;
+        if (toMs2 !== null && t !== null && t > toMs2) return false;
+        return true;
+      });
+
+      document.getElementById('counts').textContent = `共 ${state.projects.length} 个工程，筛选后 ${rows.length} 个。`;
+
+      const tbody = document.getElementById('projTbody');
+      tbody.innerHTML = rows.map(p => {
+        const gitCell = p.repo_url ? `<a href=\"${esc(p.repo_url)}\" target=\"_blank\" rel=\"noreferrer noopener\">${esc(snip(p.repo_url, 42))}</a>` : '';
+        return `
+          <tr>
+            <td>${esc(p.type || '')}</td>
+            <td class=\"mono\">${esc(p.name)}</td>
+            <td class=\"mono\" style=\"color:rgba(255,255,255,0.72)\">${esc(snip(p.path, 60))}</td>
+            <td class=\"mono\" style=\"color:rgba(255,255,255,0.72)\">${gitCell}</td>
+            <td class=\"mono\" style=\"color:rgba(255,255,255,0.72)\">${esc(p.last_started_at || '')}</td>
+            <td>${esc(String(p.running_count || 0))}</td>
+            <td>
+              <div class=\"row\" style=\"gap:8px; align-items:center\">
+                <div class=\"mono\" style=\"color:rgba(255,255,255,0.72); flex: 1 1 auto\">${esc(snip(p.common_commands || '', 70))}</div>
+                <button class=\"sm\" data-copy-proj=\"${esc(p.name)}\">复制</button>
+              </div>
+            </td>
+            <td>
+              <div class=\"row\" style=\"gap:8px\">
+                <button data-edit=\"${esc(p.name)}\">编辑</button>
+                <button data-sessions=\"${esc(p.name)}\">会话</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('button[data-edit]').forEach(btn => {
+        btn.addEventListener('click', () => openProject(btn.getAttribute('data-edit')));
+      });
+      tbody.querySelectorAll('button[data-sessions]').forEach(btn => {
+        btn.addEventListener('click', () => openProjectSessions(btn.getAttribute('data-sessions')));
+      });
+      tbody.querySelectorAll('button[data-copy-proj]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const name = btn.getAttribute('data-copy-proj');
+          const p = state.projects.find(x => x.name === name);
+          const v = (p && p.common_commands) ? String(p.common_commands) : '';
+          if (!v.trim()) { showToast('没有可复制的指令'); return; }
+          try { await navigator.clipboard.writeText(v); showToast('已复制指令'); } catch { showToast('复制失败: 浏览器权限不足'); }
+        });
+      });
+    }
+
+    async function reloadProjects() {
+      const data = await api('/api/projects');
+      state.projects = data.projects;
+      renderTypeOptions();
+      renderProjectsTable();
+    }
+
+    document.getElementById('btnReload').addEventListener('click', async () => {
+      try { await reloadProjects(); showToast('已刷新', 1200); } catch (e) { showToast(String(e.message || e)); }
+    });
+    document.getElementById('btnClear').addEventListener('click', () => {
+      document.getElementById('fp_type').value = '';
+      document.getElementById('fp_q').value = '';
+      document.getElementById('fp_from').value = '';
+      document.getElementById('fp_to').value = '';
+      renderProjectsTable();
+      showToast('已清空筛选', 1200);
+    });
+    ['fp_type','fp_q','fp_from','fp_to'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => renderProjectsTable());
+      document.getElementById(id).addEventListener('change', () => renderProjectsTable());
+    });
+
+    document.getElementById('btnAddProj').addEventListener('click', async () => {
+      const name = document.getElementById('p_name').value.trim();
+      const type = document.getElementById('p_type').value.trim();
+      const path = document.getElementById('p_path').value.trim();
+      const repo_url = document.getElementById('p_git').value.trim();
+      const common_commands = document.getElementById('p_cmds').value || '';
+      if (!name || !path) { showToast('需要填写 名称 和 程序路径'); return; }
+      try {
+        await api('/api/projects', { method: 'POST', body: JSON.stringify({ name, path, repo_url, type, common_commands }) });
+        document.getElementById('p_name').value = '';
+        document.getElementById('p_type').value = '';
+        document.getElementById('p_path').value = '';
+        document.getElementById('p_git').value = '';
+        document.getElementById('p_cmds').value = '';
+        showToast('工程已添加');
+        await reloadProjects();
+      } catch (e) {
+        showToast(String(e.message || e));
+      }
+    });
+
+    const dlgProject = document.getElementById('dlgProject');
+    document.getElementById('btnProjectClose').addEventListener('click', () => dlgProject.close());
+
+    function openProject(name) {
+      const p = state.projects.find(x => x.name === name);
+      if (!p) { showToast('工程不存在'); return; }
+      state.currentProject = p;
+      document.getElementById('dlgProjectTitle').textContent = '编辑工程: ' + name;
+      document.getElementById('d_name').value = p.name || '';
+      document.getElementById('d_type').value = p.type || '';
+      document.getElementById('d_path').value = p.path || '';
+      document.getElementById('d_git').value = p.repo_url || '';
+      document.getElementById('d_cmds').value = p.common_commands || '';
+      document.getElementById('btnOpenGit').disabled = !(p.repo_url || '').trim();
+      dlgProject.showModal();
+    }
+
+    document.getElementById('btnProjectSave').addEventListener('click', async () => {
+      const p = state.currentProject;
+      if (!p) return;
+      const payload = {
+        type: document.getElementById('d_type').value,
+        path: document.getElementById('d_path').value,
+        repo_url: document.getElementById('d_git').value,
+        common_commands: document.getElementById('d_cmds').value,
+      };
+      try {
+        await api(`/api/projects/${encodeURIComponent(p.name)}/update`, { method: 'POST', body: JSON.stringify(payload) });
+        showToast('已保存');
+        dlgProject.close();
+        await reloadProjects();
+      } catch (e) {
+        showToast(String(e.message || e));
+      }
+    });
+
+    document.getElementById('btnCopyCmds').addEventListener('click', async () => {
+      const v = document.getElementById('d_cmds').value || '';
+      if (!v.trim()) { showToast('没有可复制的指令'); return; }
+      try { await navigator.clipboard.writeText(v); showToast('已复制指令'); } catch { showToast('复制失败: 浏览器权限不足'); }
+    });
+    document.getElementById('btnOpenGit').addEventListener('click', () => {
+      const v = (document.getElementById('d_git').value || '').trim();
+      if (!v) { showToast('没有 GitHub 地址'); return; }
+      try { window.open(v, '_blank', 'noopener,noreferrer'); } catch { showToast('打开失败'); }
+    });
+
+    const dlgSessions = document.getElementById('dlgSessions');
+    document.getElementById('btnSessionsClose').addEventListener('click', () => dlgSessions.close());
+
+    function sessionMatches(s, q) {
+      if (!q) return true;
+      q = q.toLowerCase();
+      return (s.id||'').toLowerCase().includes(q) || (s.title||'').toLowerCase().includes(q);
+    }
+
+    async function openProjectSessions(name) {
+      state.currentProjectName = name;
+      document.getElementById('dlgSessionsTitle').textContent = '会话列表: ' + name;
+      await reloadProjectSessions();
+      dlgSessions.showModal();
+    }
+
+    async function reloadProjectSessions() {
+      const name = state.currentProjectName;
+      const data = await api(`/api/projects/${encodeURIComponent(name)}/sessions?limit=200`);
+      state.sessionsByProject[name] = data.sessions;
+      renderProjectSessions();
+    }
+
+    function renderProjectSessions() {
+      const name = state.currentProjectName;
+      const all = state.sessionsByProject[name] || [];
+      const q = (document.getElementById('fs_q').value || '').trim();
+      const st = (document.getElementById('fs_status').value || '').trim();
+      const fromMs = dateToRangeMs(document.getElementById('fs_from').value, false);
+      const toMs2 = dateToRangeMs(document.getElementById('fs_to').value, true);
+
+      const rows = all.filter(s => {
+        if (!sessionMatches(s, q)) return false;
+        if (st === 'running' && s.ended_at) return false;
+        if (st === 'ended' && !s.ended_at) return false;
+        const t = toMs(s.started_at);
+        if ((fromMs !== null || toMs2 !== null) && !s.started_at) return false;
+        if (fromMs !== null && t !== null && t < fromMs) return false;
+        if (toMs2 !== null && t !== null && t > toMs2) return false;
+        return true;
+      });
+
+      document.getElementById('sessionsCounts').textContent = `共 ${all.length} 条，筛选后 ${rows.length} 条。`;
+
+      const tbody = document.getElementById('sessionsTbody');
+      tbody.innerHTML = rows.map(s => {
+        const ended = s.ended_at ? `<span class=\"mono\" style=\"color:rgba(73,221,152,0.95)\">${esc(s.ended_at)}</span>` : `<span style=\"color:rgba(255,211,111,0.95)\">(进行中)</span>`;
+        const endBtn = s.ended_at ? '' : `<button class=\"danger\" data-end=\"${esc(s.id)}\">结束</button>`;
+        return `
+          <tr>
+            <td class=\"mono\">${esc(s.id)}</td>
+            <td class=\"mono\" style=\"color:rgba(255,255,255,0.72)\">${esc(s.started_at)}</td>
+            <td>${ended}</td>
+            <td>${esc(s.title)}</td>
+            <td class=\"mono\" style=\"color:rgba(255,255,255,0.72)\">${esc(snip(s.commands, 78))}</td>
+            <td>${endBtn}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('button[data-end]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-end');
+          try {
+            await api(`/api/sessions/${encodeURIComponent(id)}/end`, { method: 'POST', body: JSON.stringify({ ended: 'now' }) });
+            showToast(`已结束: ${id}`);
+            await reloadProjectSessions();
+            await reloadProjects();
+          } catch (e) {
+            showToast(String(e.message || e));
+          }
+        });
+      });
+    }
+
+    ['fs_status','fs_q','fs_from','fs_to'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => renderProjectSessions());
+      document.getElementById(id).addEventListener('change', () => renderProjectSessions());
+    });
+
+    (async () => {
+      try { await reloadProjects(); } catch (e) { showToast(String(e.message || e)); }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+﻿# Local DB / exports
+data/
+*.sqlite
+*.sqlite3
+*.db
+exports/
+
+# Common exports (keep repo clean)
+*.json
+
+# OS / tooling
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
